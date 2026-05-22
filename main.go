@@ -66,8 +66,9 @@ func walkDirs(dir string, ext string) []string {
 		if d.IsDir() {
 			return nil // 遍历子目录
 		}
-		exts := strings.Split(ext, ",")
-		if len(exts) > 0 {
+		if ext != "" {
+			exts := strings.Split(ext, ",")
+			matched := false
 			for _, ext := range exts {
 				if ext != "" {
 					// 如果用户输入的扩展名没有以 . 开头，则添加 . 前缀
@@ -75,12 +76,16 @@ func walkDirs(dir string, ext string) []string {
 						ext = "." + ext
 					}
 					if strings.HasSuffix(path, ext) {
-						files = append(files, path)
+						matched = true
 						break
 					}
 				}
 			}
+			if !matched {
+				return nil
+			}
 		}
+		files = append(files, path)
 		return nil
 	})
 	if err != nil {
